@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% from "_m.html" import tile, sbadge, badge with context %}
+{% block title %}Dashboard{% endblock %}{% block heading %}Hello, {{ g.user.full_name.split()[0] }}{% endblock %}{% block sub %}You have {{ open | length }} experiment{{ '' if open | length == 1 else 's' }} still open.{% endblock %}
+{% block content %}
+<div class="tiles">{{ tile(k.my_classes, 'My classes') }}{{ tile(open | length, 'Open assignments', 'still to hand in', 'amber') }}{{ tile(k.waiting_for_grade, 'Waiting for a grade', 'handed in', 'blue') }}{{ tile(((k.average_percent | n1) ~ '%') if k.average_percent is not none else '-', 'Average grade', k.graded ~ ' graded reports', 'green') }}</div>
+<div class="grid g-main"><div>
+<div class="card"><div class="card-head"><h2>What to do next</h2><a class="btn btn-sm" href="{{ url_for('student_assignments') }}">All my assignments</a></div>
+{% if open %}<ul class="list">{% for a in open[:5] %}<li><span><span class="t">{{ a.title }}</span><span class="s">{{ a.course_code }} &middot; due {{ a.due_date | d }}</span></span><span class="stat-line">{% if a.overdue %}{{ badge('Overdue', 'b-red') }}{% endif %}{{ sbadge(a.my_status) }} <a class="btn btn-sm btn-primary" href="{{ url_for('student_record', aid=a.assignment_id) }}">{{ 'Continue' if a.my_status == 'Draft' else 'Start' }}</a></span></li>{% endfor %}</ul>{% else %}<p class="muted">Nothing is open. Great job!</p>{% endif %}</div>
+<div class="card"><div class="card-head"><h2>Latest grades and feedback</h2><a class="btn btn-sm" href="{{ url_for('student_grades') }}">See all grades</a></div>
+{% if latest %}<ul class="list">{% for s in latest %}<li><span><span class="t">{{ s.title }}</span><span class="s">{{ s.feedback or 'No feedback written.' }}</span></span>{{ badge((s.grade | g) ~ ' / ' ~ (s.max_grade | g), 'b-green') }}</li>{% endfor %}</ul>{% else %}<p class="muted">No graded reports yet.</p>{% endif %}</div></div>
+<div class="card"><div class="card-head"><h2>My classes</h2></div><ul class="list">{% for c in classes %}<li><span><span class="t">{{ c.course_code }}</span><span class="s">{{ c.class_name }} &middot; {{ c.instructor }}</span></span></li>{% else %}<li class="muted">You are not enrolled in a class yet. Ask your instructor to enroll you.</li>{% endfor %}</ul></div></div>
+{% endblock %}

@@ -1,0 +1,5 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Database not reachable</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><div class="err-page"><div class="card" style="max-width:720px;text-align:left"><h1>Can not reach the database</h1>
+<p>The application could not open the SQL Server database. Check these in order:</p>
+<ol class="proc"><li>SQL Server is running (SSMS can connect to it).</li><li>In <b>config.ini</b>, <code>server</code> is exactly what you type in the SSMS Connect window (for example <code>localhost</code> or <code>.\SQLEXPRESS</code>).</li><li>The database <code>ExperimentLogbook</code> exists (run <code>01_create_schema.sql</code> and <code>02_seed_data.sql</code>).</li><li>The <b>ODBC Driver 18 for SQL Server</b> is installed. Run <code>python check_connection.py</code> for a guided test.</li></ol>
+<p class="muted">Technical message:</p><code class="code">{{ error }}</code></div></div></body></html>

@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% from "_m.html" import post_btn with context %}
+{% block title %}Class roster{% endblock %}{% block heading %}Class roster{% endblock %}{% block sub %}{% if cls %}{{ cls.course_code }} - {{ cls.class_name }}{% else %}Students of your classes{% endif %}{% endblock %}
+{% block content %}
+{% if not cls %}<div class="card"><p class="muted">You do not teach any class yet.</p><a class="btn btn-primary" href="{{ url_for('instructor_classes') }}">Create a class</a></div>{% else %}
+<form method="get" class="filters"><div class="field"><label for="cid">Class</label><select id="cid" name="class_id" onchange="this.form.submit()">{% for c in classes %}<option value="{{ c.class_id }}" {{ 'selected' if c.class_id == cls.class_id }}>{{ c.course_code }} - {{ c.class_name }}</option>{% endfor %}</select></div></form>
+<div class="grid g-main"><div class="card"><div class="card-head"><h2>Students in {{ cls.course_code }} <small>({{ roster | length }})</small></h2></div>
+<div class="tbl-wrap" style="max-height:520px;overflow:auto"><table class="tbl"><thead><tr><th>Student</th><th>Major</th><th>Level</th><th>Enrolled</th><th class="num">Average</th><th class="act"></th></tr></thead><tbody>
+{% for s in roster %}<tr><td class="strong">{{ s.full_name }}<span class="sub">{{ s.student_number }}</span></td><td>{{ s.major }}</td><td>{{ s.study_level }}</td><td>{{ s.enrolled_date | d }}</td><td class="num">{{ (s.average | n1 ~ '%') if s.average is not none else '-' }}</td>
+<td class="act">{{ post_btn(url_for('instructor_roster'), 'Remove', 'btn btn-sm btn-danger', fields={'action': 'remove', 'class_id': cls.class_id, 'student_id': s.user_id}, confirm='Remove this student from the class?') }}</td></tr>
+{% else %}<tr><td colspan="6" class="muted">No students are enrolled yet.</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="card"><div class="card-head"><h2>Enroll a student</h2></div>
+<form method="get" class="filters"><input type="hidden" name="class_id" value="{{ cls.class_id }}"><div class="field grow"><label for="q">Search by name or student number</label><input type="text" id="q" name="q" value="{{ term }}" placeholder="e.g. Nour or 2025"></div><button class="btn" type="submit">Search</button></form>
+{% if term %}{% if cand %}<ul class="list">{% for s in cand %}<li><span><span class="t">{{ s.full_name }}</span><span class="s">{{ s.student_number }} &middot; {{ s.major }}</span></span>{{ post_btn(url_for('instructor_roster'), 'Enroll', 'btn btn-sm btn-primary', fields={'action': 'enroll', 'class_id': cls.class_id, 'student_id': s.user_id}) }}</li>{% endfor %}</ul>{% else %}<p class="muted">No available students match "{{ term }}".</p>{% endif %}{% else %}<p class="muted">Search to find active students who are not in this class yet.</p>{% endif %}</div></div>
+{% endif %}{% endblock %}

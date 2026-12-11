@@ -1,0 +1,9 @@
+{% macro badge(text, cls='b-gray') %}<span class="badge {{ cls }}">{{ text }}</span>{% endmacro %}
+{% macro sbadge(s) %}<span class="badge {{ STATUS_BADGE.get(s, 'b-gray') }}">{{ s }}</span>{% endmacro %}
+{% macro tile(n, label, sub='', color='') %}<div class="tile {{ color }}"><div class="n">{{ n }}</div><div class="l">{{ label }}</div>{% if sub %}<div class="s">{{ sub }}</div>{% endif %}</div>{% endmacro %}
+{% macro hbar(label, value, vmax, cls='', shown=None, suffix='') %}{% set w = 0 if not vmax else [2, (100.0 * value / vmax) | round | int] | max %}
+<div class="hbar"><span>{{ label }}</span><div class="track"><div class="fill {{ cls }}" style="width:{{ w }}%"></div></div><span class="v">{{ shown if shown is not none else value }}{{ suffix }}</span></div>{% endmacro %}
+{% macro meter(p) %}<div class="meter"><i style="width:{{ [0, [100, p or 0] | min] | max }}%"></i></div>{% endmacro %}
+{% macro post_btn(url, label, cls='btn btn-sm', fields={}, confirm='') %}<form method="post" action="{{ url }}" class="inline"{% if confirm %} onsubmit="return confirm('{{ confirm }}')"{% endif %}>{{ csrf() }}{% for k, v in fields.items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}<button class="{{ cls }}" type="submit">{{ label }}</button></form>{% endmacro %}
+{% macro field_err() %}<div class="err"></div>{% endmacro %}
+{% macro dots(values, unit='') %}<svg class="dots" data-dots='{{ values | tojson }}' viewBox="0 0 420 150" role="img" aria-label="Trials with the mean line"></svg>{% endmacro %}

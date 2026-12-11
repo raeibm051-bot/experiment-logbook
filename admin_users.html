@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% from "_m.html" import badge, post_btn with context %}
+{% block title %}Manage users{% endblock %}{% block heading %}Manage users{% endblock %}{% block sub %}Search accounts, suspend or reactivate them, and remove unused ones{% endblock %}
+{% block content %}
+<div class="card"><div class="card-head"><h2>All accounts</h2><a class="btn btn-sm btn-primary" href="{{ url_for('admin_create') }}">Create admin</a></div>
+<form method="get" class="filters"><div class="field grow"><label for="q">Search</label><input type="text" id="q" name="q" value="{{ term }}" placeholder="Name, username or e-mail"></div>
+  <div class="field"><label for="role">Role</label><select id="role" name="role" onchange="this.form.submit()"><option value="">All roles</option>{% for r in ROLE_BADGE %}<option {{ 'selected' if role == r }}>{{ r }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="state">Status</label><select id="state" name="state" onchange="this.form.submit()"><option value="">All</option><option value="active" {{ 'selected' if state == 'active' }}>Active</option><option value="suspended" {{ 'selected' if state == 'suspended' }}>Suspended</option></select></div>
+  <button class="btn" type="submit">Search</button></form>
+<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Account</th><th>E-mail</th><th>Role</th><th>Status</th><th>Created</th><th class="act">Actions</th></tr></thead><tbody>
+{% for u in users %}<tr><td class="strong">{{ u.full_name }}<span class="sub">@{{ u.username }}</span></td><td>{{ u.email }}</td><td>{{ badge(u.role, ROLE_BADGE[u.role]) }}</td>
+<td>{{ badge('Active', 'b-green') if u.is_active else badge('Suspended', 'b-red') }}</td><td style="white-space:nowrap">{{ u.created_at | d }}</td>
+<td class="act">{% if u.user_id == g.user.user_id %}<span class="muted">This is you</span>{% else %}
+ {{ post_btn(url_for('admin_toggle', uid=u.user_id), 'Suspend' if u.is_active else 'Activate', fields={'active': 0 if u.is_active else 1}) }}
+ {{ post_btn(url_for('admin_reset', uid=u.user_id), 'Reset pw', confirm='Create a temporary password for this user?') }}
+ {% if u.user_id in busy %}<button class="btn btn-sm btn-danger" disabled title="This account has data. Suspend it instead.">Delete</button>{% else %}{{ post_btn(url_for('admin_delete', uid=u.user_id), 'Delete', 'btn btn-sm btn-danger', confirm='Delete this account permanently?') }}{% endif %}{% endif %}</td></tr>
+{% else %}<tr><td colspan="6" class="muted">No accounts match your search.</td></tr>{% endfor %}</tbody></table></div>
+<div class="hint" style="margin-top:10px">Showing <b>{{ users | length }}</b> of {{ total }} accounts. Accounts with data can be suspended but not deleted.</div></div>
+{% endblock %}

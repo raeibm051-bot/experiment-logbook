@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% from "_m.html" import badge with context %}
+{% block title %}Experiments{% endblock %}{% block heading %}Experiments{% endblock %}{% block sub %}The experiment library and new experiments{% endblock %}
+{% block content %}
+<div class="card"><div class="card-head"><h2>Experiment library</h2></div>
+<form method="get" class="filters"><div class="field grow"><label for="q">Search</label><input type="text" id="q" name="q" value="{{ term }}" placeholder="Experiment title"></div>
+<div class="field"><label for="fid">Field</label><select id="fid" name="field_id" onchange="this.form.submit()"><option value="">All fields</option>{% for f in fields %}<option value="{{ f.field_id }}" {{ 'selected' if fid == f.field_id }}>{{ f.field_name }}</option>{% endfor %}</select></div><button class="btn" type="submit">Search</button></form>
+<div class="tbl-wrap" style="max-height:520px;overflow:auto"><table class="tbl"><thead><tr><th>Experiment</th><th>Field</th><th>Level</th><th class="num">Equipment</th><th class="num">Assigned</th><th class="act"></th></tr></thead><tbody>
+{% for e in exps %}<tr><td class="strong">{{ e.title }}<span class="sub">by {{ e.created_by }}</span></td><td>{{ badge(e.field_name, FIELD_BADGE.get(e.field_name, 'b-gray')) }}</td><td>{{ badge(e.difficulty_level, LEVEL_BADGE[e.difficulty_level]) }}</td><td class="num">{{ e.equipment_items }}</td><td class="num">{{ e.times_assigned }}</td><td class="act"><a class="btn btn-sm" href="{{ url_for('instructor_experiment', xid=e.experiment_id) }}">Open</a></td></tr>
+{% else %}<tr><td colspan="6" class="muted">No experiments match.</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="card"><div class="card-head"><h2>Create a new experiment</h2></div>
+<form method="post" data-validate novalidate>{{ csrf() }}
+<div class="row2"><div class="field"><label for="t">Title</label><input type="text" id="t" name="title" required maxlength="120" value="{{ form.get('title', '') }}"><div class="err"></div></div>
+<div class="row2"><div class="field"><label for="f">Field</label><select id="f" name="field_id">{% for f in fields %}<option value="{{ f.field_id }}" {{ 'selected' if form.get('field_id') == f.field_id | string }}>{{ f.field_name }}</option>{% endfor %}</select></div>
+<div class="field"><label for="l">Difficulty</label><select id="l" name="difficulty_level">{% for l in DIFFICULTY %}<option {{ 'selected' if form.get('difficulty_level') == l }}>{{ l }}</option>{% endfor %}</select></div></div></div>
+<div class="field"><label for="d">Description</label><input type="text" id="d" name="description" required maxlength="500" minlength="10" value="{{ form.get('description', '') }}"><div class="err"></div></div>
+<div class="grid g2"><div class="field"><label for="p">Procedure (one step per line)</label><textarea id="p" name="procedure_text" required minlength="10" rows="7" placeholder="1. Assemble the equipment&#10;2. Record five trials&#10;3. Compute the mean and standard error">{{ form.get('procedure_text', '') }}</textarea><div class="err"></div></div>
+<div class="field"><label>Equipment needed</label><div class="checks">{% for e in equip %}<label><input type="checkbox" name="eq_{{ e.equipment_id }}" {{ 'checked' if form.get('eq_' ~ e.equipment_id) }}> {{ e.equipment_name }} <span class="muted">({{ e.equipment_type }})</span><input class="q" type="number" min="1" max="99" name="qty_{{ e.equipment_id }}" value="{{ form.get('qty_' ~ e.equipment_id, 1) }}" title="Quantity"></label>{% endfor %}</div></div></div>
+<button class="btn btn-primary" type="submit">Create experiment</button></form></div>
+{% endblock %}

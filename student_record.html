@@ -1,0 +1,37 @@
+{% extends "base.html" %}{% from "_m.html" import badge, sbadge, dots, post_btn with context %}
+{% block title %}Record data{% endblock %}{% block crumb %}<div class="crumb"><a href="{{ url_for('student_assignments') }}">My assignments</a> / Record data</div>{% endblock %}{% block heading %}{{ a.title }}{% endblock %}{% block sub %}{{ a.course_code }} &middot; due {{ a.due_date | d }} &middot; maximum grade {{ a.max_grade | g }}{% endblock %}
+{% block content %}
+<div class="filters"><form method="get" class="field" style="min-width:320px"><label for="sw">Experiment</label><select id="sw" onchange="location.href='{{ url_for('student_record_any') }}/'+this.value">{% for r in mine %}<option value="{{ r.assignment_id }}" {{ 'selected' if r.assignment_id == a.assignment_id }}>{{ r.course_code }} - {{ r.title }} ({{ r.my_status }})</option>{% endfor %}</select></form>
+<div class="stat-line">{{ sbadge(sub.status if sub else 'Not started') }}{% if late and (not sub or sub.status == 'Draft') %}{{ badge('Past the due date', 'b-red') }}{% endif %}</div></div>
+{% if not sub %}
+<div class="card"><div class="card-head"><h2>Start this experiment</h2></div><p>You have not started this experiment. Starting creates your draft report, where you record your trials.</p>
+{{ post_btn(url_for('student_record_action', aid=a.assignment_id, action='start'), 'Start experiment', 'btn btn-primary') }}</div>
+{% endif %}
+<div class="grid g-main"><div>
+{% if sub %}
+<div class="card"><div class="card-head"><h2>My trials</h2><span class="muted">{{ trials | length }} recorded</span></div>
+<div class="tbl-wrap"><table class="tbl" id="trials"><thead><tr><th>Trial</th><th>Variable</th><th class="num">Value</th><th>Unit</th><th>Recorded</th>{% if editable %}<th class="act"></th>{% endif %}</tr></thead><tbody>
+{% for t in trials %}<tr data-v="{{ t.measured_value }}"><td>{{ t.trial_number }}</td><td>{{ t.variable_name }}</td>
+{% if editable %}<td class="num"><form method="post" action="{{ url_for('student_record_action', aid=a.assignment_id, action='edit') }}">{{ csrf() }}<input type="hidden" name="measurement_id" value="{{ t.measurement_id }}"><input class="cell-input" type="number" step="any" name="measured_value" value="{{ t.measured_value | val }}" required><button class="btn btn-sm" type="submit">Save</button></form></td>{% else %}<td class="num mono">{{ t.measured_value | val }}</td>{% endif %}
+<td>{{ t.unit }}</td><td class="muted">{{ t.recorded_at | dt }}</td>
+{% if editable %}<td class="act">{{ post_btn(url_for('student_record_action', aid=a.assignment_id, action='delete'), 'Delete', 'btn btn-sm btn-danger', fields={'measurement_id': t.measurement_id}, confirm='Delete this trial?') }}</td>{% endif %}</tr>
+{% else %}<tr><td colspan="6" class="muted">No trials yet. Add your first measurement below.</td></tr>{% endfor %}</tbody></table></div>
+{% if editable %}<form method="post" action="{{ url_for('student_record_action', aid=a.assignment_id, action='add') }}" data-validate novalidate style="margin-top:14px">{{ csrf() }}
+<div class="row3"><div class="field"><label for="in-var">Variable</label><input type="text" id="in-var" name="variable_name" maxlength="60" required placeholder="e.g. Period" value="{{ trials[0].variable_name if trials }}" {{ 'readonly' if trials }}><div class="err"></div></div>
+<div class="field"><label for="in-value">Measured value (trial {{ (trials | map(attribute='trial_number') | max | default(0)) + 1 if trials else 1 }})</label><input type="number" id="in-value" name="measured_value" step="any" required><div class="err"></div></div>
+<div class="field"><label for="in-unit">Unit</label><input type="text" id="in-unit" name="unit" maxlength="20" required placeholder="e.g. s" value="{{ trials[0].unit if trials }}" {{ 'readonly' if trials }}><div class="err"></div></div></div>
+<button class="btn btn-primary" type="submit">Add trial</button></form>{% endif %}</div>
+<div class="card"><div class="card-head"><h2>Result</h2></div>
+<div class="big-eq" id="stat-result">-</div><div class="muted">mean ± standard error of the trials</div>
+{{ dots(trials | map(attribute='measured_value') | list) }}
+<div class="row3" style="margin-top:8px"><div><div class="muted">Trials</div><b id="stat-n">0</b></div><div><div class="muted">Mean</div><b id="stat-mean" class="mono">-</b></div><div><div class="muted">Std. error</div><b id="stat-se" class="mono">-</b></div></div></div>
+<div class="card"><div class="card-head"><h2>Written report</h2></div>
+{% if editable %}<form method="post" id="reportform" data-validate novalidate>{{ csrf() }}<div class="field"><label for="report">Method, result and sources of error</label><textarea id="report" name="report_text" rows="6" maxlength="4000" placeholder="Describe how you measured, what the mean is, and the main sources of error.">{{ sub.report_text or '' }}</textarea></div>
+<div class="sticky-actions"><span class="hint" id="submit-hint">Record at least 3 trials to submit your report.</span><span class="btn-row"><button class="btn" type="submit" formaction="{{ url_for('student_record_action', aid=a.assignment_id, action='save') }}" formnovalidate>Save draft</button><button class="btn btn-primary" id="btn-submit" type="submit" formaction="{{ url_for('student_record_action', aid=a.assignment_id, action='submit') }}" data-need="3" {{ 'disabled' if trials | length < 3 }}>Submit report</button></span></div></form>
+{% else %}<div class="quote">{{ sub.report_text or 'No text.' }}</div>
+{% if sub.status == 'Submitted' %}<div class="note" style="margin-top:12px">Submitted {{ sub.submitted_at | dt }}. Waiting for your instructor to grade it.</div>{% else %}<div class="note" style="margin-top:12px"><b>Grade: {{ sub.grade | g }} / {{ a.max_grade | g }}</b><br>{{ sub.feedback or 'No feedback written.' }}</div>{% endif %}{% endif %}</div>
+{% endif %}
+</div><div>
+<div class="card"><div class="card-head"><h2>About this experiment</h2>{{ badge(a.difficulty_level, LEVEL_BADGE[a.difficulty_level]) }}</div><p style="margin-top:0">{{ a.description }}</p><h3 style="font-size:13.5px;margin:12px 0 6px">Procedure</h3><ol class="proc">{% for s in a.procedure_text | steps %}<li>{{ s }}</li>{% endfor %}</ol></div>
+<div class="card"><div class="card-head"><h2>Equipment</h2></div><ul class="list">{% for e in equip %}<li><span><span class="t">{{ e.equipment_name }} × {{ e.quantity_needed }}</span><span class="s">{{ e.lab_location }}</span></span>{{ badge(e.condition_status, COND_BADGE[e.condition_status]) }}</li>{% endfor %}</ul></div></div></div>
+{% endblock %}

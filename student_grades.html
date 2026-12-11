@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% from "_m.html" import badge with context %}
+{% block title %}My grades{% endblock %}{% block heading %}My grades{% endblock %}{% block sub %}Graded reports and instructor feedback{% endblock %}
+{% block content %}
+<div class="card"><div class="card-head"><h2>Graded reports</h2>{% if avg is not none %}<span class="badge b-green">Average {{ avg | n1 }}%</span>{% endif %}</div>
+<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Experiment</th><th>Class</th><th class="num">Grade</th><th class="num">%</th><th class="num">Class avg</th><th>Feedback</th><th>Graded by</th></tr></thead><tbody>
+{% for r in rows %}<tr><td class="strong">{{ r.title }}<span class="sub">graded {{ r.graded_at | d }}</span></td><td>{{ r.course_code }}</td><td class="num">{{ r.grade | g }} / {{ r.max_grade | g }}</td><td class="num"><b>{{ r.grade_percent | n1 }}%</b></td><td class="num muted">{{ r.class_avg | n1 }}%</td><td style="max-width:360px">{{ r.feedback or '-' }}</td><td>{{ r.graded_by or '-' }}</td></tr>
+{% else %}<tr><td colspan="7" class="muted">No graded reports yet.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

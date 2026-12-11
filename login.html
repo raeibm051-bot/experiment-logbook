@@ -1,0 +1,14 @@
+{% extends "auth_base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block art_h %}Every trial, recorded.{% endblock %}
+{% block art_p %}A shared lab notebook for physics and neuroscience courses. Record measurements, submit reports and receive graded feedback in one place.{% endblock %}
+{% block content %}
+<h2>Sign in</h2><p class="lead">Use your lab account to continue.</p>
+<form method="post" data-validate novalidate>{{ csrf() }}
+  <div class="field"><label for="username">Username</label><input type="text" id="username" name="username" required maxlength="50" autocomplete="username" autofocus value="{{ request.form.username }}"><div class="err"></div></div>
+  <div class="field"><label for="password">Password</label>
+    <div class="pw-row"><input type="password" id="password" name="password" required autocomplete="current-password"><button type="button" class="btn" data-toggle-pw="password" style="min-width:68px;justify-content:center">Show</button></div><div class="err"></div></div>
+  <div class="btn-row" style="justify-content:space-between;margin-top:6px"><button class="btn btn-primary" type="submit" style="padding:10px 22px">Sign in</button><a href="{{ url_for('signup') }}">Create an account</a></div>
+</form>
+{% if show_demo %}<div class="demo"><b>Demo accounts</b>Administrator <code>admin</code> / <code>Admin@123</code><br>Instructor <code>hana.mostafa</code> / <code>Pass@1234</code><br>Student <code>mostafa.ibrahim</code> / <code>Pass@1234</code></div>{% endif %}
+{% endblock %}

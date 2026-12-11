@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}{% endblock %} - Experiment Logbook</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body>
+{% if demo_mode %}<div class="banner-demo">Demo mode: running on the built-in SQLite copy of the database (not SQL Server).</div>{% endif %}
+<div class="auth">
+<div class="auth-art"><div class="uni"><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="9" fill="#0d7a85"/><path d="M17 6v10" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="17" cy="20" r="4.2" fill="#fff"/></svg><span>Experiment Logbook &middot; Zewail City &middot; CSAI 202</span></div>
+<div><h1>{% block art_h %}{% endblock %}</h1><p>{% block art_p %}{% endblock %}</p></div><div></div>
+<svg class="wave" width="520" height="200" viewBox="0 0 520 200" fill="none"><path d="M0 120c40-90 80-90 120 0s80 90 120 0 80-90 120 0 80 90 120 0 80-90 40-40" stroke="#3cc4cf" stroke-width="3" stroke-linecap="round"/><path d="M0 150c40-60 80-60 120 0s80 60 120 0 80-60 120 0 80 60 120 0" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/></svg></div>
+<div class="auth-form"><div class="auth-card">
+{% with msgs = get_flashed_messages(with_categories=true) %}{% for cat, m in msgs %}<div class="flash {{ cat }}" role="status">{{ m }}</div>{% endfor %}{% endwith %}
+{% block content %}{% endblock %}
+</div></div></div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body></html>

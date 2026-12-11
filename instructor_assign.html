@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Assign experiment{% endblock %}{% block heading %}Assign experiment{% endblock %}{% block sub %}Choose a class, an experiment and a due date{% endblock %}
+{% block content %}
+{% if not classes %}<div class="card"><p class="muted">Create a class first.</p><a class="btn btn-primary" href="{{ url_for('instructor_classes') }}">My classes</a></div>{% else %}
+<div class="grid g-main"><div>
+<div class="card"><div class="card-head"><h2>Assign an experiment</h2></div>
+<form method="get" id="classform"><div class="field"><label for="cid">Class</label><select id="cid" name="class_id" onchange="this.form.submit()">{% for c in classes %}<option value="{{ c.class_id }}" {{ 'selected' if c.class_id == cls.class_id }}>{{ c.course_code }} - {{ c.class_name }}</option>{% endfor %}</select></div></form>
+{% if avail %}<form method="post" data-validate novalidate>{{ csrf() }}<input type="hidden" name="class_id" value="{{ cls.class_id }}">
+<div class="field"><label for="asg-exp">Experiment</label><select id="asg-exp" name="experiment_id">{% for e in avail %}<option value="{{ e.experiment_id }}">{{ e.title }}</option>{% endfor %}</select><div class="hint">Experiments already assigned to this class are not listed.</div></div>
+<div class="row3"><div class="field"><label for="ad">Assigned on</label><input type="date" id="ad" name="assigned_date" required value="{{ today }}"></div>
+<div class="field"><label for="dd">Due date</label><input type="date" id="dd" name="due_date" required value="{{ due }}"></div>
+<div class="field"><label for="mg">Maximum grade</label><input type="number" id="mg" name="max_grade" required min="1" max="999" step="0.5" value="100"><div class="err"></div></div></div>
+<button class="btn btn-primary" type="submit">Assign to class</button></form>{% else %}<p class="muted">Every experiment in the library is already assigned to this class.</p>{% endif %}</div>
+<div class="card"><div class="card-head"><h2>Already assigned to {{ cls.course_code }}</h2></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Experiment</th><th>Assigned</th><th>Due</th><th class="num">Max grade</th><th class="num">Handed in</th></tr></thead><tbody>
+{% for a in done %}<tr><td class="strong">{{ a.title }}</td><td>{{ a.assigned_date | d }}</td><td>{{ a.due_date | d }}</td><td class="num">{{ a.max_grade | g }}</td><td class="num">{{ a.handed_in }} / {{ a.enrolled }}</td></tr>{% else %}<tr><td colspan="5" class="muted">Nothing assigned yet.</td></tr>{% endfor %}</tbody></table></div></div></div>
+<div class="card"><div class="card-head"><h2>Preview what students will see</h2></div><dl class="kv"><dt>Experiment</dt><dd id="pv-title">-</dd><dt>Field</dt><dd id="pv-field">-</dd><dt>Level</dt><dd id="pv-level">-</dd><dt>Description</dt><dd id="pv-desc">-</dd></dl>
+<h3 style="font-size:13.5px;margin:14px 0 4px">Equipment students will need</h3><ul class="proc" id="pv-equip"></ul></div></div>
+<script>window.PAGE = {{ {'exp': pv} | tojson }};</script>
+{% endif %}{% endblock %}

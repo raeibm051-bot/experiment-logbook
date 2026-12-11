@@ -1,0 +1,4 @@
+{% extends "base.html" if g.user else "auth_base.html" %}
+{% block title %}{{ title }}{% endblock %}{% block heading %}{{ title }}{% endblock %}{% block sub %}Error {{ code }}{% endblock %}
+{% block art_h %}{{ title }}{% endblock %}{% block art_p %}Error {{ code }}{% endblock %}
+{% block content %}<div class="card"><p>{{ msg }}</p><a class="btn btn-primary" href="{{ url_for('index') }}">Go to my home page</a></div>{% endblock %}

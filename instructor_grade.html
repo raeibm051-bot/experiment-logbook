@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% from "_m.html" import badge, dots with context %}
+{% block title %}Grade report{% endblock %}{% block crumb %}<div class="crumb"><a href="{{ url_for('instructor_reviews') }}">Review reports</a> / Grade report</div>{% endblock %}{% block heading %}Grade report{% endblock %}{% block sub %}Read the data, then give a grade and feedback{% endblock %}
+{% block content %}
+<div class="card"><div class="sticky-actions"><div><span class="muted">{{ r.course_code }} &middot; {{ r.title }}</span><div style="font-size:19px;font-weight:650">{{ r.student }} <span class="muted mono" style="font-size:14px;font-weight:400">{{ r.student_number }}</span></div></div>
+<div class="stat-line">{{ badge('Graded', 'b-green') if r.status == 'Graded' else badge('Waiting for grading', 'b-blue') }} {{ badge('Late', 'b-red') if late else badge('On time', 'b-green') }}<span class="muted">Submitted {{ r.submitted_at | dt }} &middot; due {{ r.due_date | d }}</span></div></div></div>
+<div class="grid g-main-r" style="grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)"><div>
+<div class="card"><div class="card-head"><h2>Result reported by the student</h2></div>
+{% if trials %}<div class="big-eq">{{ r.mean_value | val }} ± {{ r.error_value | val }} {{ trials[0].unit }}</div><div class="muted">{{ trials[0].variable_name }}: mean ± standard error of {{ trials | length }} trials</div>{{ dots(trials | map(attribute='measured_value') | list) }}{% else %}<p class="muted">No trials were recorded.</p>{% endif %}</div>
+<div class="card"><div class="card-head"><h2>Recorded trials</h2></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Trial</th><th>Variable</th><th class="num">Value</th><th>Unit</th><th>Recorded</th></tr></thead><tbody>
+{% for t in trials %}<tr><td>{{ t.trial_number }}</td><td>{{ t.variable_name }}</td><td class="num mono">{{ t.measured_value | val }}</td><td>{{ t.unit }}</td><td class="muted">{{ t.recorded_at | dt }}</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="card"><div class="card-head"><h2>Written report</h2></div><div class="quote">{{ r.report_text or 'No text.' }}</div></div></div>
+<div><div class="card"><div class="card-head"><h2>Grade this report</h2></div>
+<form method="post" data-validate novalidate>{{ csrf() }}
+  <div class="field"><label for="grade">Grade (0 to {{ r.max_grade | g }})</label><div style="display:flex;gap:12px;align-items:center"><input type="number" id="grade" name="grade" required min="0" max="{{ r.max_grade | g }}" step="0.5" data-max="{{ r.max_grade | g }}" value="{{ r.grade | g if r.grade is not none else '' }}" style="max-width:130px"><b id="grade-pct">-</b></div><div class="err"></div></div>
+  <div class="field"><label for="feedback">Feedback for the student</label><textarea id="feedback" name="feedback" maxlength="500" placeholder="What went well? What should improve?">{{ r.feedback or '' }}</textarea></div>
+  <label>Quick comments</label><div class="chips" style="margin-bottom:14px">{% for c in ['Excellent work.', 'Good measurements.', 'Discuss systematic errors in more detail.', 'Include units in every step.', 'Add a labelled graph next time.'] %}<span class="chip" data-fb="{{ c }}">{{ c }}</span>{% endfor %}</div>
+  <div class="btn-row"><button class="btn btn-primary" type="submit">Save grade</button><a class="btn" href="{{ url_for('instructor_reviews') }}">Back to list</a></div></form></div>
+<div class="card"><div class="card-head"><h2>Experiment procedure</h2></div><ol class="proc">{% for s in r.procedure_text | steps %}<li>{{ s }}</li>{% endfor %}</ol></div></div></div>
+{% endblock %}

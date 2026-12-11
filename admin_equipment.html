@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% from "_m.html" import badge, post_btn with context %}
+{% block title %}Equipment{% endblock %}{% block heading %}Equipment{% endblock %}{% block sub %}The lab equipment that experiments can use{% endblock %}
+{% block content %}
+<div class="grid g-main">
+<div class="card"><div class="card-head"><h2>Equipment catalogue</h2></div>
+<form method="get" class="filters"><div class="field grow"><label for="q">Search</label><input type="text" id="q" name="q" value="{{ term }}" placeholder="Equipment name"></div>
+  <div class="field"><label for="c">Condition</label><select id="c" name="condition" onchange="this.form.submit()"><option value="">All</option>{% for c in CONDITIONS %}<option {{ 'selected' if cond == c }}>{{ c }}</option>{% endfor %}</select></div><button class="btn" type="submit">Search</button></form>
+<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Equipment</th><th>Type</th><th>Location</th><th>Condition</th><th class="num">Used in</th><th class="act"></th></tr></thead><tbody>
+{% for e in items %}<tr><td class="strong">{{ e.equipment_name }}</td><td>{{ e.equipment_type }}</td><td>{{ e.lab_location }}</td><td>{{ badge(e.condition_status, COND_BADGE[e.condition_status]) }}</td><td class="num">{{ e.used_in_experiments }}</td>
+<td class="act"><a class="btn btn-sm" href="{{ url_for('admin_equipment', edit=e.equipment_id) }}">Edit</a>
+{% if e.used_in_experiments %}<button class="btn btn-sm btn-danger" disabled title="Used by experiments. Set it to Retired instead.">Delete</button>{% else %}{{ post_btn(url_for('admin_equipment_delete', eid=e.equipment_id), 'Delete', 'btn btn-sm btn-danger', confirm='Delete this equipment?') }}{% endif %}</td></tr>
+{% else %}<tr><td colspan="6" class="muted">No equipment matches.</td></tr>{% endfor %}</tbody></table></div>
+<div class="hint" style="margin-top:10px">{{ items | length }} items shown. Equipment used by experiments can not be deleted: mark it Retired instead.</div></div>
+<div class="card"><div class="card-head"><h2>{{ 'Edit equipment' if edit else 'Add equipment' }}</h2></div>
+<form method="post" data-validate novalidate>{{ csrf() }}{% if edit %}<input type="hidden" name="equipment_id" value="{{ edit.equipment_id }}">{% endif %}
+  <div class="field"><label for="n">Name</label><input type="text" id="n" name="equipment_name" required maxlength="100" value="{{ edit.equipment_name if edit }}"><div class="err"></div></div>
+  <div class="field"><label for="t">Type</label><input type="text" id="t" name="equipment_type" required maxlength="50" placeholder="e.g. Electronics" value="{{ edit.equipment_type if edit }}"><div class="err"></div></div>
+  <div class="field"><label for="l">Lab location</label><input type="text" id="l" name="lab_location" required maxlength="60" value="{{ edit.lab_location if edit }}"><div class="err"></div></div>
+  <div class="field"><label for="cs">Condition</label><select id="cs" name="condition_status">{% for c in CONDITIONS %}<option {{ 'selected' if (edit.condition_status if edit else 'Good') == c }}>{{ c }}</option>{% endfor %}</select></div>
+  <div class="btn-row"><button class="btn btn-primary" type="submit">{{ 'Save changes' if edit else 'Add equipment' }}</button>{% if edit %}<a class="btn" href="{{ url_for('admin_equipment') }}">Cancel</a>{% endif %}</div>
+</form></div></div>
+{% endblock %}

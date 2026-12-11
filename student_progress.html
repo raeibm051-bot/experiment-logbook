@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% from "_m.html" import meter %}
+{% block title %}My progress{% endblock %}{% block heading %}My progress{% endblock %}{% block sub %}How I am doing in each class and against my classmates{% endblock %}
+{% block content %}
+<div class="grid g3">{% for c in per_class %}<div class="card"><div class="card-head"><h2>{{ c.course_code }} · {{ c.class_name }}</h2></div>
+<div class="stat-line">{{ meter(100.0 * c.submitted / c.assignments if c.assignments else 0) }}<span>{{ c.submitted }} of {{ c.assignments }} handed in</span></div>
+<div class="row2" style="margin-top:12px"><div><div class="muted">Graded</div><div class="big-eq">{{ c.graded }}</div></div><div><div class="muted">Average</div><div class="big-eq">{{ (c.average_percent | n1 ~ '%') if c.average_percent is not none else '-' }}</div></div></div></div>{% endfor %}</div>
+<div class="card"><div class="card-head"><h2>My grade compared with the class average</h2><span class="muted">percent of the maximum grade</span></div>
+<div class="legend"><span><i class="sw" style="background:var(--teal)"></i>My grade</span><span><i class="sw" style="background:#b9c0d4"></i>Class average</span></div>
+{% for r in cmp %}<div class="pair"><div>{{ r.title }}<div class="muted" style="font-size:12px">{{ r.course_code }}</div></div><div class="bars"><div class="bar"><i style="width:{{ r.my_percent }}%;background:var(--teal)"></i><em>{{ r.my_percent | round | int }}%</em></div><div class="bar"><i style="width:{{ r.class_average_percent }}%;background:#b9c0d4"></i><em>{{ r.class_average_percent | round | int }}%</em></div></div></div>
+{% else %}<p class="muted">Nothing graded yet.</p>{% endfor %}</div>
+{% endblock %}

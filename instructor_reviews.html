@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% from "_m.html" import badge with context %}
+{% block title %}Review reports{% endblock %}{% block heading %}Review reports{% endblock %}{% block sub %}Student reports from your classes{% endblock %}
+{% block content %}
+<div class="card"><div class="card-head"><h2>Student reports</h2></div>
+<form method="get" class="filters" id="rf"><input type="hidden" name="status" value="{{ status }}"><div class="field"><label for="cid">Class</label><select id="cid" name="class_id" onchange="this.form.submit()"><option value="">All my classes</option>{% for c in classes %}<option value="{{ c.class_id }}" {{ 'selected' if cid == c.class_id }}>{{ c.course_code }}</option>{% endfor %}</select></div></form>
+<div class="tabs"><a href="{{ url_for('instructor_reviews', status='Submitted', class_id=cid) }}"><button type="button" class="{{ 'on' if status == 'Submitted' }}">Waiting for grading<span class="count">{{ counts.Submitted }}</span></button></a><a href="{{ url_for('instructor_reviews', status='Graded', class_id=cid) }}"><button type="button" class="{{ 'on' if status == 'Graded' }}">Graded<span class="count">{{ counts.Graded }}</span></button></a><a href="{{ url_for('instructor_reviews', status='all', class_id=cid) }}"><button type="button" class="{{ 'on' if status == 'all' }}">All</button></a></div>
+<div class="tbl-wrap" style="max-height:560px;overflow:auto"><table class="tbl"><thead><tr><th>Student</th><th>Class</th><th>Experiment</th><th>Submitted</th><th>Status</th><th class="num">Grade</th><th class="act"></th></tr></thead><tbody>
+{% for r in rows %}<tr><td class="strong">{{ r.student }}</td><td>{{ r.course_code }}</td><td>{{ r.title }}</td><td>{{ r.submitted_at | dt }} {% if r.late %}<span class="late">late</span>{% endif %}</td><td>{{ badge('Waiting for grading', 'b-blue') if r.status == 'Submitted' else badge('Graded', 'b-green') }}</td><td class="num">{{ ((r.grade | g) ~ ' / ' ~ (r.max_grade | g)) if r.grade is not none else '-' }}</td>
+<td class="act"><a class="btn btn-sm {{ 'btn-primary' if r.status == 'Submitted' }}" href="{{ url_for('instructor_grade', sid=r.submission_id) }}">{{ 'Grade' if r.status == 'Submitted' else 'View / edit' }}</a></td></tr>
+{% else %}<tr><td colspan="7" class="muted">No reports here.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

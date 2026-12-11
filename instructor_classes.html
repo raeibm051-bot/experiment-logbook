@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}My classes{% endblock %}{% block heading %}My classes{% endblock %}{% block sub %}The classes you teach{% endblock %}
+{% block content %}
+<div class="grid g-main"><div class="card"><div class="card-head"><h2>Classes</h2></div>
+<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Course</th><th>Class</th><th>Term</th><th class="num">Students</th><th class="num">Experiments</th><th class="act"></th></tr></thead><tbody>
+{% for c in classes %}<tr><td class="strong">{{ c.course_code }}</td><td>{{ c.class_name }}</td><td>{{ c.semester }} {{ c.academic_year }}</td><td class="num">{{ c.students }}</td><td class="num">{{ c.assignments }}</td>
+<td class="act"><a class="btn btn-sm" href="{{ url_for('instructor_roster', class_id=c.class_id) }}">Roster</a> <a class="btn btn-sm" href="{{ url_for('instructor_reports', class_id=c.class_id) }}">Report</a></td></tr>
+{% else %}<tr><td colspan="6" class="muted">You do not teach any class yet. Create one on the right.</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="card"><div class="card-head"><h2>Create a class</h2></div>
+<form method="post" data-validate novalidate>{{ csrf() }}
+  <div class="row2"><div class="field"><label for="cc">Course code</label><input type="text" id="cc" name="course_code" required maxlength="9" placeholder="PHYS310" pattern="[A-Za-z]{2,5}[0-9]{3}"><div class="err"></div></div>
+  <div class="field"><label for="sm">Semester</label><select id="sm" name="semester"><option>Fall</option><option>Spring</option><option>Summer</option></select></div></div>
+  <div class="field"><label for="cn">Class name</label><input type="text" id="cn" name="class_name" required maxlength="100" placeholder="Thermodynamics Laboratory"><div class="err"></div></div>
+  <div class="field"><label for="ay">Academic year</label><input type="text" id="ay" name="academic_year" required value="{{ default_year }}" pattern="[0-9]{4}/[0-9]{4}"><div class="err"></div></div>
+  <button class="btn btn-primary" type="submit">Create class</button></form></div></div>
+{% endblock %}

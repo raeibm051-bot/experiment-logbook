@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% from "_m.html" import tile, badge with context %}
+{% block title %}Instructor dashboard{% endblock %}{% block heading %}Hello, {{ g.user.full_name }}{% endblock %}{% block sub %}You have {{ k.waiting_for_grading }} report{{ '' if k.waiting_for_grading == 1 else 's' }} waiting for grading.{% endblock %}
+{% block content %}
+<div class="tiles">{{ tile(k.my_classes, 'My classes') }}{{ tile(k.my_students, 'My students', 'across my classes', 'blue') }}{{ tile(k.waiting_for_grading, 'Waiting for grading', 'submitted reports', 'amber') }}{{ tile(k.due_this_week, 'Due this week', 'assignments', 'violet') }}</div>
+<div class="grid g-main"><div>
+<div class="card"><div class="card-head"><h2>Reports to grade</h2><a class="btn btn-sm" href="{{ url_for('instructor_reviews') }}">All reports</a></div>
+{% if waiting %}<ul class="list">{% for r in waiting %}<li><span><span class="t">{{ r.student }}</span><span class="s">{{ r.course_code }} &middot; {{ r.title }} &middot; submitted {{ r.submitted_at | dt }}{% if r.late %} &middot; <span class="late">late</span>{% endif %}</span></span><a class="btn btn-sm btn-primary" href="{{ url_for('instructor_grade', sid=r.submission_id) }}">Grade</a></li>{% endfor %}</ul>{% else %}<p class="muted">Nothing is waiting. Well done.</p>{% endif %}</div>
+<div class="card"><div class="card-head"><h2>Upcoming deadlines</h2><a class="btn btn-sm" href="{{ url_for('instructor_assign') }}">Assign experiment</a></div>
+{% if upcoming %}<ul class="list">{% for r in upcoming %}<li><span><span class="t">{{ r.title }}</span><span class="s">{{ r.course_code }} &middot; due {{ r.due_date | d }}</span></span><span class="badge b-blue">{{ r.handed_in }} / {{ r.enrolled }} handed in</span></li>{% endfor %}</ul>{% else %}<p class="muted">No upcoming deadlines.</p>{% endif %}</div></div>
+<div class="card"><div class="card-head"><h2>My classes</h2><a class="btn btn-sm" href="{{ url_for('instructor_classes') }}">Manage</a></div><ul class="list">{% for c in classes %}<li><span><span class="t">{{ c.course_code }}</span><span class="s">{{ c.class_name }}</span></span><span class="badge b-teal">{{ c.students }} students</span></li>{% endfor %}</ul></div></div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "auth_base.html" %}
+{% block title %}Create account{% endblock %}
+{% block art_h %}Join your lab course.{% endblock %}
+{% block art_p %}Create a student or instructor account. New administrators can only be created by an existing administrator.{% endblock %}
+{% block content %}
+{% set role = (form.get('role') or 'Student') %}
+<h2>Create your account</h2><p class="lead">It takes less than a minute.</p>
+<form method="post" data-validate novalidate>{{ csrf() }}<input type="hidden" name="role" id="role" value="{{ role }}">
+  <div class="seg"><button type="button" class="{{ 'on' if role == 'Student' else '' }}" data-role="Student">I am a student</button><button type="button" class="{{ 'on' if role == 'Instructor' else '' }}" data-role="Instructor">I am an instructor</button></div>
+  <div class="field"><label for="fn">Full name</label><input type="text" id="fn" name="full_name" required maxlength="100" value="{{ form.get('full_name', '') }}"><div class="err"></div></div>
+  <div class="row2">
+    <div class="field"><label for="un">Username</label><input type="text" id="un" name="username" required minlength="4" maxlength="30" pattern="[a-zA-Z0-9._-]+" placeholder="nour.hassan" value="{{ form.get('username', '') }}"><div class="err"></div></div>
+    <div class="field"><label for="em">E-mail</label><input type="email" id="em" name="email" required maxlength="100" value="{{ form.get('email', '') }}"><div class="err"></div></div>
+  </div>
+  <div id="student-fields" {{ 'hidden' if role != 'Student' }}><div class="row3">
+    <div class="field"><label for="sn">Student number</label><input type="text" id="sn" name="student_number" inputmode="numeric" maxlength="9" placeholder="202400751" value="{{ form.get('student_number', '') }}"><div class="err"></div></div>
+    <div class="field"><label for="mj">Major</label><select id="mj" name="major">{% for m in MAJORS %}<option {{ 'selected' if form.get('major') == m }}>{{ m }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="lv">Study level</label><select id="lv" name="study_level">{% for l in LEVELS %}<option {{ 'selected' if (form.get('study_level') or 'Year 3') == l }}>{{ l }}</option>{% endfor %}</select></div>
+  </div></div>
+  <div id="instructor-fields" {{ 'hidden' if role != 'Instructor' }}><div class="row2">
+    <div class="field"><label for="dp">Department</label><input type="text" id="dp" name="department" maxlength="80" placeholder="e.g. Physics" value="{{ form.get('department', '') }}"><div class="err"></div></div>
+    <div class="field"><label for="tt">Academic title</label><select id="tt" name="academic_title">{% for t in TITLES %}<option {{ 'selected' if form.get('academic_title') == t }}>{{ t }}</option>{% endfor %}</select></div>
+  </div></div>
+  <div class="row2">
+    <div class="field"><label for="pw">Password</label><input type="password" id="pw" name="password" required minlength="8" data-strength="pwbar" autocomplete="new-password"><div class="err"></div><div class="strength" id="pwbar"><i></i></div><div class="hint">At least 8 characters with upper and lower case letters and a digit.</div></div>
+    <div class="field"><label for="pw2">Confirm password</label><input type="password" id="pw2" name="password2" required data-match="pw" autocomplete="new-password"><div class="err"></div></div>
+  </div>
+  <div class="btn-row" style="justify-content:space-between"><button class="btn btn-primary" type="submit" style="padding:10px 22px">Create account</button><a href="{{ url_for('login') }}">Back to sign in</a></div>
+</form>
+{% endblock %}

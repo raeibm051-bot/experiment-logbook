@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block title %}Create admin{% endblock %}{% block heading %}Create admin{% endblock %}{% block sub %}Only administrators can create other administrators{% endblock %}
+{% block content %}
+<div class="grid g-main-r">
+<div class="card"><div class="card-head"><h2>New administrator</h2></div>
+<form method="post" data-validate novalidate>{{ csrf() }}
+  <div class="field"><label for="fn">Full name</label><input type="text" id="fn" name="full_name" required maxlength="100" value="{{ form.get('full_name', '') }}"><div class="err"></div></div>
+  <div class="row2"><div class="field"><label for="un">Username</label><input type="text" id="un" name="username" required minlength="4" maxlength="30" value="{{ form.get('username', '') }}"><div class="err"></div></div>
+  <div class="field"><label for="em">E-mail</label><input type="email" id="em" name="email" required value="{{ form.get('email', '') }}"><div class="err"></div></div></div>
+  <div class="field"><label for="pl">Permission level</label><select id="pl" name="permission_level"><option value="Full">Full - can manage everything</option><option value="Limited" {{ 'selected' if form.get('permission_level') == 'Limited' }}>Limited</option></select></div>
+  <div class="row2"><div class="field"><label for="pw">Temporary password</label><input type="password" id="pw" name="password" required minlength="8" data-strength="pwbar" autocomplete="new-password"><div class="err"></div><div class="strength" id="pwbar"><i></i></div></div>
+  <div class="field"><label for="pw2">Repeat password</label><input type="password" id="pw2" name="password2" required data-match="pw" autocomplete="new-password"><div class="err"></div></div></div>
+  <div class="btn-row"><button class="btn btn-primary" type="submit">Create administrator</button><a class="btn" href="{{ url_for('admin_users') }}">Cancel</a></div>
+</form></div>
+<div class="card"><div class="card-head"><h2>Current administrators</h2></div><ul class="list">{% for a in admins %}<li><span><span class="t">{{ a.full_name }}</span><span class="s">@{{ a.username }} &middot; since {{ a.created_at | d }}</span></span><span class="badge b-red">{{ a.permission_level }}</span></li>{% endfor %}</ul>
+<div class="note" style="margin-top:12px">Ask the new administrator to change this password after the first sign-in.</div></div>
+</div>
+{% endblock %}
