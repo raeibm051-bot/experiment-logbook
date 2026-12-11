@@ -1,4 +1,4 @@
-Physics and Neuroscience Experiment Logbook - CSAI 202 Project Phase 2
+Physics and Neuroscience Experiment Logbook - CSAI 202 Project
 Raghad Ibrahim Mahmoud Younes - 202400751 - Fall 2026
 
 SETUP (SQL Server mode)
